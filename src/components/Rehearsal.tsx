@@ -27,12 +27,16 @@ function browserSpeak(text: string, charId: string): Promise<void> {
   })
 }
 
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+
+// one Audio element for the whole rehearsal: it is unlocked inside the click, so later plays are never blocked
 function playUrl(url: string, audioRef: React.MutableRefObject<HTMLAudioElement | null>): Promise<boolean> {
   return new Promise((resolve) => {
-    const a = new Audio(url)
+    const a = audioRef.current ?? new Audio()
     audioRef.current = a
     a.onended = () => resolve(true)
     a.onerror = () => resolve(false)
+    a.src = url
     a.play().catch(() => resolve(false))
   })
 }
@@ -64,6 +68,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
   const recUrls = useRef<Map<number, string>>(new Map())
   const ttsCache = useRef<Map<number, Promise<string | null>>>(new Map())
   const ttsOff = useRef(false)
+  const micReady = useRef<Promise<void>>(Promise.resolve())
   const blobCache = useRef<Map<string, Promise<string | null>>>(new Map())
   const recReady = useRef<PromiseLike<void>>(Promise.resolve())
 
@@ -238,6 +243,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
     while (run.current === id) {
       setSaid('')
       setPhase('listening')
+      await micReady.current
       const { text, blob } = await listenOnce()
       if (run.current !== id) return
       if (skip.current) return
@@ -262,8 +268,12 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
   async function start(from = 0) {
     stop()
     const id = ++run.current
+    // unlock audio playback inside the click, then ask for the microphone without making the first line wait
+    if (!audioRef.current) audioRef.current = new Audio()
+    audioRef.current.src = SILENCE
+    audioRef.current.play().catch(() => { /* ignore */ })
     if (!stream.current && navigator.mediaDevices?.getUserMedia) {
-      try { stream.current = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch { /* recognition may still work */ }
+      micReady.current = navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => { stream.current = st }).catch(() => { /* recognition may still work */ })
     }
     setPassed(new Set())
     for (let i = from; i < lines.length; i++) {
