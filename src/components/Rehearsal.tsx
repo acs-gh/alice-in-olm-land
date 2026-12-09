@@ -103,6 +103,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const [micState, setMicState] = useState('')
   const [ready, setReady] = useState(false)
   const [prog, setProg] = useState({ done: 0, total: 0 })
 
@@ -167,12 +168,17 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       let blob: Blob | null = null
       let mr: MediaRecorder | null = null
       const chunks: BlobPart[] = []
-      if (stream.current && 'MediaRecorder' in window) {
-        try {
-          mr = new MediaRecorder(stream.current)
-          mr.ondataavailable = (e) => e.data.size && chunks.push(e.data)
-          mr.start()
-        } catch { mr = null }
+      let mrStarted = false
+      const startMR = () => {
+        if (mrStarted) return
+        mrStarted = true
+        if (stream.current && 'MediaRecorder' in window) {
+          try {
+            mr = new MediaRecorder(stream.current)
+            mr.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+            mr.start()
+          } catch { mr = null }
+        }
       }
       const finish = (text: string) => {
         stopListening.current = null
@@ -182,6 +188,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
         } else resolve({ text, blob })
       }
       if (!SR) {
+        startMR()
         typedResolve.current = (t) => { typedResolve.current = null; finish(t) }
         return
       }
@@ -197,6 +204,8 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       let silence: ReturnType<typeof setTimeout> | undefined
       const end = () => { if (!done) { done = true; clearTimeout(timer); clearTimeout(silence); finish(last) } }
       const timer = setTimeout(() => { manual = true; try { r.stop() } catch { end() } }, 30000)
+      r.onaudiostart = () => { setMicState('mic on'); setTimeout(startMR, 400) }
+      r.onspeechstart = () => setMicState('hearing you…')
       r.onresult = (e: any) => {
         last = Array.from(e.results).map((x: any) => x[0].transcript).join(' ')
         setSaid(last)
@@ -222,6 +231,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
         } else end()
       }
       setRecError('')
+      setMicState('starting mic…')
       setTimeout(() => { try { r.start() } catch { end() } }, 350)
     })
   }
@@ -345,6 +355,15 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
                         <span key={k} className={t.key && !hits[k] ? 'miss' : ''}>{t.text} </span>
                       ))}
                     </p>
+                  ) : isCur && mine(l) && phase === 'listening' && peek ? (
+                    <p>
+                      {(() => {
+                        const live = compare(l.line, said).hit
+                        return tokens(l.line).map((t, k) => (
+                          <span key={k} className={live[k] ? 'sung' : 'unsung'}>{t.text} </span>
+                        ))
+                      })()}
+                    </p>
                   ) : (
                     <p>{l.line}</p>
                   )}
@@ -366,6 +385,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
                 <>
                   <p className="heard">{said || 'Listening…'}</p>
                   {recError && <p className="alert">{recError}</p>}
+                  {!recError && !said && micState && <p className="tiny">🎙️ {micState}</p>}
                   <div className="row wrap">
                     <button className="btn btn-primary" onClick={() => stopListening.current?.()}>✔ I'm done</button>
                     <button className="btn btn-ghost" onClick={() => setPeek((p) => !p)}>👀 {peek ? 'Hide' : 'Peek'}</button>

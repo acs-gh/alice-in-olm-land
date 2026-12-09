@@ -253,3 +253,6 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opa
 .wl-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width .25s; }
 @keyframes wl-fall { 0%, 100% { transform: translateY(-6px) rotate(-12deg); } 50% { transform: translateY(8px) rotate(12deg); } }
 @keyframes wl-bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.12); } }
+
+.sung { color: #1d7a57; font-weight: 700; text-shadow: 0 0 8px rgba(232, 184, 74, .7); transition: color .15s; }
+.unsung { color: var(--muted); }
