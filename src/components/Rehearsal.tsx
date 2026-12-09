@@ -64,10 +64,31 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
   const recUrls = useRef<Map<number, string>>(new Map())
   const ttsCache = useRef<Map<number, Promise<string | null>>>(new Map())
   const ttsOff = useRef(false)
+  const blobCache = useRef<Map<string, Promise<string | null>>>(new Map())
+  const recReady = useRef<PromiseLike<void>>(Promise.resolve())
+
+  // downloads the audio once and keeps it in memory so playback starts instantly
+  function toBlobUrl(url: string): Promise<string | null> {
+    let p = blobCache.current.get(url)
+    if (!p) {
+      p = fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b)).catch(() => null)
+      blobCache.current.set(url, p)
+    }
+    return p
+  }
+
+  async function prepare(l: Line): Promise<{ url: string; kind: string } | null> {
+    await recReady.current
+    const rec = recUrls.current.get(l.id)
+    if (rec) { const u = await toBlobUrl(rec); if (u) return { url: u, kind: 'actor recording' } }
+    const t = await fetchTts(l)
+    if (t) { const u = await toBlobUrl(t); if (u) return { url: u, kind: 'AI voice' } }
+    return null
+  }
 
   useEffect(() => {
     // recordings from the actors who play each character
-    supabase.rpc('get_recordings').then(async ({ data: rows }) => {
+    recReady.current = supabase.rpc('get_recordings').then(async ({ data: rows }) => {
       const list = (rows ?? []) as { line_id: number; path: string }[]
       if (!list.length) return
       const { data: signed } = await supabase.storage.from('voices').createSignedUrls(list.map((r) => r.path), 3600)
@@ -76,6 +97,15 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
     return () => stop()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    // warm up every line of the scene that is not mine
+    const todo = lines.filter((l) => l.character_id !== me.id)
+    let i = 0
+    const worker = async () => { while (i < todo.length) { const l = todo[i++]; await prepare(l) } }
+    worker(); worker(); worker()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, me.id])
 
   function stop() {
     run.current++
@@ -104,12 +134,9 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
   }
 
   async function playLine(l: Line, id: number) {
-    const rec = recUrls.current.get(l.id)
-    if (rec && (await playUrl(rec, audioRef))) { setSources('actor recording'); return }
+    const src = await prepare(l)
     if (run.current !== id) return
-    const url = await fetchTts(l)
-    if (run.current !== id) return
-    if (url && (await playUrl(url, audioRef))) { setSources('AI voice'); return }
+    if (src && (await playUrl(src.url, audioRef))) { setSources(src.kind); return }
     if (run.current !== id) return
     setSources('browser voice')
     await browserSpeak(l.line, l.character_id)
@@ -230,7 +257,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       setHits(null)
       setMsg('')
       const l = lines[i]
-      for (const nx of lines.slice(i + 1, i + 4)) if (nx.character_id !== me.id) fetchTts(nx)
+      for (const nx of lines.slice(i + 1, i + 4)) if (nx.character_id !== me.id) prepare(nx)
       if (l.character_id === me.id) await myTurn(l, id)
       else { setPhase('playing'); await playLine(l, id) }
     }
