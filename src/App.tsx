@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { isSchoolEmail, supabase } from './supabase'
+import { supabase } from './supabase'
 import type { GameData } from './types'
 import { Login } from './components/Login'
 import { CharacterPicker } from './components/CharacterPicker'
@@ -10,14 +10,15 @@ import { Script } from './components/Script'
 import { Ranking } from './components/Ranking'
 import { Puzzle } from './components/Puzzle'
 import { Avatar } from './components/Avatar'
+import { Admin } from './components/Admin'
 
-type Tab = 'quiz' | 'chars' | 'script' | 'rank' | 'badges'
+type Tab = 'quiz' | 'chars' | 'script' | 'rank' | 'badges' | 'admin'
 const TABS: { id: Tab; icon: string; label: string }[] = [
-  { id: 'quiz', icon: '🎯', label: 'Treinar' },
-  { id: 'chars', icon: '🎭', label: 'Personagens' },
-  { id: 'script', icon: '📜', label: 'Roteiro' },
+  { id: 'quiz', icon: '🎯', label: 'Practice' },
+  { id: 'chars', icon: '🎭', label: 'Characters' },
+  { id: 'script', icon: '📜', label: 'Script' },
   { id: 'rank', icon: '🏆', label: 'Ranking' },
-  { id: 'badges', icon: '🧩', label: 'Pôster' },
+  { id: 'badges', icon: '🧩', label: 'Poster' },
 ]
 
 async function loadGame(userId: string): Promise<GameData | null> {
@@ -41,7 +42,7 @@ async function loadGame(userId: string): Promise<GameData | null> {
 function urlError(): string {
   const raw = window.location.hash.slice(1) + '&' + window.location.search.slice(1)
   const params = new URLSearchParams(raw)
-  return params.get('error_description') || params.get('error') ? 'Use o e-mail @olmrio.com da escola para entrar.' : ''
+  return params.get('error_description') || params.get('error') ? 'Please sign in with your @olmrio.com school account.' : ''
 }
 
 export default function App() {
@@ -52,6 +53,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('quiz')
   const [changing, setChanging] = useState(false)
   const [rk, setRk] = useState(0)
+  const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -59,11 +61,10 @@ export default function App() {
     return () => sub.subscription.unsubscribe()
   }, [])
 
+  // Access is enforced on the server (only @olmrio.com accounts and admins can exist).
   useEffect(() => {
-    if (session && !isSchoolEmail(session.user.email)) {
-      setNotice('Use o e-mail @olmrio.com da escola para entrar.')
-      supabase.auth.signOut()
-    }
+    if (!session) { setIsAdmin(false); return }
+    supabase.rpc('is_admin').then(({ data }) => setIsAdmin(data === true))
   }, [session])
 
   const reload = useCallback(async () => {
@@ -75,21 +76,21 @@ export default function App() {
   }, [session])
 
   useEffect(() => {
-    if (session && isSchoolEmail(session.user.email)) reload()
+    if (session) reload()
     else setData(null)
   }, [session, reload])
 
-  if (session === undefined) return <p className="loading">Carregando… 🎩</p>
-  if (!session || !isSchoolEmail(session.user.email)) return <Login notice={notice} />
+  if (session === undefined) return <p className="loading">Loading… 🎩</p>
+  if (!session) return <Login notice={notice} />
   if (failed) {
     return (
       <main className="screen center">
-        <p className="alert">Não consegui carregar seus dados. Tente recarregar a página.</p>
-        <button className="btn btn-ghost" onClick={() => supabase.auth.signOut()}>Sair</button>
+        <p className="alert">Couldn't load your data. Please reload the page.</p>
+        <button className="btn btn-ghost" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </main>
     )
   }
-  if (!data) return <p className="loading">Carregando… 🎩</p>
+  if (!data) return <p className="loading">Loading… 🎩</p>
 
   const me = data.characters.find((c) => c.id === data.profile.character_id)
   if (!me || changing) {
@@ -109,10 +110,10 @@ export default function App() {
         <h1 className="logo small">Alice in <span>OLM</span> Land</h1>
         <div className="top-right">
           <span className="chip">⭐ {data.profile.points}</span>
-          <button className="me-btn" onClick={() => setChanging(true)} title="Trocar de personagem">
+          <button className="me-btn" onClick={() => setChanging(true)} title="Change character">
             <Avatar c={me} size={36} />
           </button>
-          <button className="btn btn-ghost small" onClick={() => supabase.auth.signOut()}>Sair</button>
+          <button className="btn btn-ghost small" onClick={() => supabase.auth.signOut()}>Sign out</button>
         </div>
       </header>
 
@@ -121,11 +122,12 @@ export default function App() {
         {tab === 'chars' && <Characters data={data} meId={me.id} />}
         {tab === 'script' && <Script data={data} meId={me.id} />}
         {tab === 'rank' && <Ranking characters={data.characters} refreshKey={rk} />}
+        {tab === 'admin' && isAdmin && <Admin characters={data.characters} />}
         {tab === 'badges' && <Puzzle badges={data.badges} earned={data.myBadgeIds} name={me.name} />}
       </div>
 
       <nav className="tabbar">
-        {TABS.map((t) => (
+        {(isAdmin ? [...TABS, { id: 'admin' as Tab, icon: '🛠️', label: 'Admin' }] : TABS).map((t) => (
           <button key={t.id} className={'tab' + (tab === t.id ? ' active' : '')} onClick={() => setTab(t.id)}>
             <span className="tab-icon">{t.icon}</span>
             <span>{t.label}</span>

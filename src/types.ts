@@ -45,3 +45,18 @@ export type GameData = {
   profile: Profile
   myBadgeIds: string[]
 }
+export type AdminRow = {
+  email: string
+  full_name: string | null
+  character_id: string | null
+  points: number
+  answered_count: number
+  correct_count: number
+  streak: number
+  best_streak: number
+  days_played: number
+  last_played: string | null
+  badges: number
+  created_at: string
+  last_sign_in_at: string | null
+}

@@ -22,7 +22,7 @@ export function CharacterPicker({
     setError('')
     const { error } = await supabase.rpc('set_character', { p_character: id })
     if (error) {
-      setError('Não deu certo, tente de novo.')
+      setError('Something went wrong, please try again.')
       setBusy(null)
       return
     }
@@ -31,8 +31,8 @@ export function CharacterPicker({
 
   return (
     <main className="screen">
-      <h2 className="title">Quem é você na peça? 🎭</h2>
-      <p className="muted center">Escolha o seu personagem. A partir daí eu vou te chamar pelo nome dele!</p>
+      <h2 className="title">Who are you in the play? 🎭</h2>
+      <p className="muted center">Pick your character. From now on I'll call you by their name!</p>
       <div className="grid-chars">
         {characters.map((c) => (
           <button
@@ -43,14 +43,14 @@ export function CharacterPicker({
           >
             <Avatar c={c} size={84} />
             <strong>{c.name}</strong>
-            <span className="tiny">{busy === c.id ? 'Escolhendo…' : c.description}</span>
+            <span className="tiny">{busy === c.id ? 'Choosing…' : c.description}</span>
           </button>
         ))}
       </div>
       {error && <p className="alert">{error}</p>}
       {onCancel && (
         <button className="btn btn-ghost" onClick={onCancel}>
-          Voltar
+          Back
         </button>
       )}
     </main>

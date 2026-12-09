@@ -25,7 +25,7 @@ export function Quiz({ data, me, onChange }: { data: GameData; me: Character; on
     const { data: res, error } = await supabase.rpc('new_question', { p_type: type })
     setLoading(false)
     if (error) {
-      setError('Não consegui criar uma pergunta agora. Tente de novo!')
+      setError("Couldn't create a question right now. Try again!")
       return
     }
     setQ(res as Question)
@@ -39,7 +39,7 @@ export function Quiz({ data, me, onChange }: { data: GameData; me: Character; on
       p_option: optionId,
     })
     if (error) {
-      setError('Não consegui registrar a resposta. Tente de novo!')
+      setError("Couldn't save your answer. Try again!")
       setPicked(null)
       return
     }
@@ -51,32 +51,32 @@ export function Quiz({ data, me, onChange }: { data: GameData; me: Character; on
 
   const charName = (id: string) => data.characters.find((c) => c.id === id)?.name ?? ''
   const prompt =
-    q?.q_type === 'before' ? 'Qual é a fala ANTES da sua?' : 'Qual é a fala DEPOIS da sua?'
+    q?.q_type === 'before' ? 'What is the line BEFORE yours?' : 'What is the line AFTER yours?'
 
   return (
     <section className="screen">
       <div className="hello">
         <Avatar c={me} size={64} />
         <div>
-          <h2 className="title left">Vamos ensaiar, {me.name}! ✨</h2>
+          <h2 className="title left">Let's rehearse, {me.name}! ✨</h2>
           <p className="muted">
-            Sequência: <b>{data.profile.streak}</b> 🔥 · Melhor: <b>{data.profile.best_streak}</b>
+            Streak: <b>{data.profile.streak}</b> 🔥 · Best: <b>{data.profile.best_streak}</b>
           </p>
         </div>
       </div>
 
       {!q && (
         <div className="card">
-          <p>Escolha o tipo de pergunta:</p>
+          <p>Choose a question type:</p>
           <div className="row wrap">
             <button className="btn btn-primary" onClick={() => next('before')} disabled={loading}>
-              ⬅️ Fala antes da minha
+              ⬅️ Line before mine
             </button>
             <button className="btn btn-primary" onClick={() => next('after')} disabled={loading}>
-              Fala depois da minha ➡️
+              Line after mine ➡️
             </button>
             <button className="btn btn-mint" onClick={() => next('mix')} disabled={loading}>
-              🎲 Surpresa
+              🎲 Surprise me
             </button>
           </div>
         </div>
@@ -84,8 +84,8 @@ export function Quiz({ data, me, onChange }: { data: GameData; me: Character; on
 
       {q && (
         <div className="card">
-          <p className="tiny">Cena: {q.scene_title}</p>
-          <p className="label">A sua fala:</p>
+          <p className="tiny">Scene: {q.scene_title}</p>
+          <p className="label">Your line:</p>
           <blockquote className="mine">{q.my_line}</blockquote>
           <h3 className="question">{prompt}</h3>
           <div className="options">
@@ -109,21 +109,21 @@ export function Quiz({ data, me, onChange }: { data: GameData; me: Character; on
             <div className={'feedback ' + (result.correct ? 'ok' : 'no')}>
               {result.correct ? (
                 <p>
-                  🎉 Isso aí, {me.name}! <b>+{result.points_gained} pontos</b>
+                  🎉 Nailed it, {me.name}! <b>+{result.points_gained} points</b>
                 </p>
               ) : (
                 <p>
-                  💭 Quase, {me.name}! Quem fala é {charName(result.correct_line.character_id)}:
+                  💭 Close, {me.name}! It's {charName(result.correct_line.character_id)} who says:
                   “{result.correct_line.text}”
                 </p>
               )}
               {toast.map((b) => (
                 <p key={b.id} className="badge-toast">
-                  🧩 Nova peça do pôster: <b>{b.name}</b>!
+                  🧩 New poster piece: <b>{b.name}</b>!
                 </p>
               ))}
               <button className="btn btn-primary" onClick={() => next()} disabled={loading}>
-                Próxima ➜
+                Next ➜
               </button>
             </div>
           )}
@@ -132,7 +132,7 @@ export function Quiz({ data, me, onChange }: { data: GameData; me: Character; on
       {error && <p className="alert">{error}</p>}
       {q && !result && (
         <button className="btn btn-ghost" onClick={() => setQ(null)}>
-          Trocar tipo de pergunta
+          Change question type
         </button>
       )}
     </section>

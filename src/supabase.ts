@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
-// A chave "publishable" foi feita para ficar no navegador.
-// A seguranca de verdade esta nas regras (RLS) do banco.
+// The "publishable" key is meant to live in the browser.
+// Real security is in the database rules (RLS).
 const url = import.meta.env.VITE_SUPABASE_URL ?? 'https://beddlqhgvqcsumfjcadk.supabase.co'
 const key = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_npgy-a5iu_yAClHuD5z-tA_heniV0AE'
 

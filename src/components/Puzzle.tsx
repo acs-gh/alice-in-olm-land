@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Badge } from '../types'
 
-// Se existir public/poster.jpg, usa ele. Senao, usa o poster de exemplo (poster.svg).
+// Uses public/poster.jpg if it exists, otherwise the sample poster (poster.svg).
 function usePoster() {
   const base = import.meta.env.BASE_URL
   const [src, setSrc] = useState(`${base}poster.svg`)
@@ -21,11 +21,11 @@ export function Puzzle({ badges, earned, name }: { badges: Badge[]; earned: stri
 
   return (
     <section className="screen">
-      <h2 className="title">Conquistas 🧩</h2>
+      <h2 className="title">Achievements 🧩</h2>
       <p className="muted center">
         {complete
-          ? `Pôster completo! Parabéns, ${name}! 🎉👏`
-          : `Cada conquista libera uma peça do pôster. Faltam ${9 - got}, ${name}!`}
+          ? `Poster complete! Congratulations, ${name}! 🎉👏`
+          : `Each achievement unlocks a piece of the poster. ${9 - got} to go, ${name}!`}
       </p>
       <div className={'puzzle' + (complete ? ' done' : '')}>
         {byPiece.map((b) => {

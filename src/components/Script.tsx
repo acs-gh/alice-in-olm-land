@@ -16,16 +16,16 @@ export function Script({ data, meId }: { data: GameData; meId: string }) {
 
   return (
     <section className="screen">
-      <h2 className="title">Roteiro 📜</h2>
+      <h2 className="title">Script 📜</h2>
       <label className="switch">
         <input type="checkbox" checked={hide} onChange={(e) => { setHide(e.target.checked); setShown(new Set()) }} />
-        <span>Modo ensaio: esconder as minhas falas (toque para espiar)</span>
+        <span>Rehearsal mode: hide my lines (tap to peek)</span>
       </label>
       {scenes.map((s) => {
         const sceneLines = data.lines.filter((l) => l.scene === s)
         return (
           <div className="card" key={s}>
-            <h4>Cena {s}: {sceneLines[0].scene_title}</h4>
+            <h4>Scene {s}: {sceneLines[0].scene_title}</h4>
             {sceneLines.map((l) => {
               const c = data.characters.find((x) => x.id === l.character_id)
               const mine = l.character_id === meId
@@ -36,7 +36,7 @@ export function Script({ data, meId }: { data: GameData; meId: string }) {
                   <div>
                     <strong>{c?.name}</strong>
                     {covered ? (
-                      <button className="peek" onClick={() => toggle(l.id)}>🙈 Toque para ver a sua fala</button>
+                      <button className="peek" onClick={() => toggle(l.id)}>🙈 Tap to see your line</button>
                     ) : (
                       <p onClick={() => hide && mine && toggle(l.id)}>{l.line}</p>
                     )}

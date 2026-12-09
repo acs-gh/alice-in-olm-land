@@ -141,3 +141,12 @@ blockquote.mine { margin: 6px 0 12px; padding: 14px; background: var(--lav-l); b
   .tabbar { position: sticky; top: 56px; bottom: auto; border-top: 0; border-bottom: 2px solid var(--pink-l); }
   .app { padding-bottom: 20px; }
 }
+
+/* admin */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: #fff; border-radius: 16px; padding: 10px 4px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.stat b { display: block; font-size: 1.4rem; color: var(--pink-d); }
+.stat span { font-size: .75rem; color: #777; }
+.search { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--pink-l); font: inherit; }
+.admin-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--pink-l); }
+.admin-row:last-child { border-bottom: 0; }

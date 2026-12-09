@@ -11,16 +11,16 @@ export function Ranking({ characters, refreshKey }: { characters: Character[]; r
 
   useEffect(() => {
     supabase.rpc('get_leaderboard').then(({ data, error }) => {
-      if (error) setError('Não consegui carregar o ranking.')
+      if (error) setError("Couldn't load the leaderboard.")
       else setRows(data as LeaderRow[])
     })
   }, [refreshKey])
 
   return (
     <section className="screen">
-      <h2 className="title">Ranking 🏆</h2>
+      <h2 className="title">Leaderboard 🏆</h2>
       {error && <p className="alert">{error}</p>}
-      {rows && rows.length === 0 && <p className="muted center">Ninguém pontuou ainda. Seja o primeiro!</p>}
+      {rows && rows.length === 0 && <p className="muted center">Nobody has scored yet. Be the first!</p>}
       <div className="card">
         {rows?.map((r) => {
           const c = characters.find((x) => x.id === r.character_id)

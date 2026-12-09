@@ -9,7 +9,7 @@ export function Characters({ data, meId }: { data: GameData; meId: string }) {
 
   return (
     <section className="screen">
-      <h2 className="title">Personagens 🎭</h2>
+      <h2 className="title">Characters 🎭</h2>
       <div className="char-tabs">
         {data.characters.map((x) => (
           <button key={x.id} className={'char-tab' + (x.id === sel ? ' active' : '')} onClick={() => setSel(x.id)}>
@@ -20,15 +20,15 @@ export function Characters({ data, meId }: { data: GameData; meId: string }) {
       </div>
       <div className="card center">
         <Avatar c={c} size={140} />
-        <h3 className="title">{c.name}{c.id === meId ? ' (você!)' : ''}</h3>
+        <h3 className="title">{c.name}{c.id === meId ? ' (you!)' : ''}</h3>
         <p className="muted">{c.description}</p>
-        <p className="tiny">{lines.length} falas na peça</p>
+        <p className="tiny">{lines.length} lines in the play</p>
       </div>
       <div className="card">
-        <h4>Falas de {c.name}</h4>
+        <h4>{c.name}'s lines</h4>
         {lines.map((l) => (
           <p key={l.id} className="line-row">
-            <span className="tiny">Cena {l.scene}</span> {l.line}
+            <span className="tiny">Scene {l.scene}</span> {l.line}
           </p>
         ))}
       </div>
