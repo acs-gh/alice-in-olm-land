@@ -117,6 +117,15 @@ export default function App() {
         </div>
       </header>
 
+      <nav className="tabbar">
+        {(isAdmin ? [...TABS, { id: 'admin' as Tab, icon: '🛠️', label: 'Admin' }] : TABS).map((t) => (
+          <button key={t.id} className={'tab' + (tab === t.id ? ' active' : '')} onClick={() => setTab(t.id)}>
+            <span className="tab-icon">{t.icon}</span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+
       <div className="content">
         {tab === 'quiz' && <Quiz data={data} me={me} onChange={reload} />}
         {tab === 'chars' && <Characters data={data} meId={me.id} />}
@@ -126,14 +135,6 @@ export default function App() {
         {tab === 'badges' && <Puzzle badges={data.badges} earned={data.myBadgeIds} name={me.name} />}
       </div>
 
-      <nav className="tabbar">
-        {(isAdmin ? [...TABS, { id: 'admin' as Tab, icon: '🛠️', label: 'Admin' }] : TABS).map((t) => (
-          <button key={t.id} className={'tab' + (tab === t.id ? ' active' : '')} onClick={() => setTab(t.id)}>
-            <span className="tab-icon">{t.icon}</span>
-            <span>{t.label}</span>
-          </button>
-        ))}
-      </nav>
     </div>
   )
 }
