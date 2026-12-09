@@ -45,6 +45,9 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
   const [idx, setIdx] = useState(0)
   const [peek, setPeek] = useState(false)
   const [said, setSaid] = useState('')
+  const [recError, setRecErrorState] = useState('')
+  const recErrRef = useRef('')
+  const setRecError = (m: string) => { recErrRef.current = m; setRecErrorState(m) }
   const [hits, setHits] = useState<boolean[] | null>(null)
   const [msg, setMsg] = useState('')
   const [passed, setPassed] = useState<Set<number>>(new Set())
@@ -139,19 +142,40 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       recRef.current = r
       r.lang = 'en-US'
       r.interimResults = true
-      r.continuous = false
+      r.continuous = true
       let last = ''
       let done = false
-      const end = () => { if (!done) { done = true; clearTimeout(timer); finish(last) } }
-      const timer = setTimeout(() => { try { r.stop() } catch { /* ignore */ } }, 30000)
+      let manual = false
+      const t0 = Date.now()
+      let silence: ReturnType<typeof setTimeout> | undefined
+      const end = () => { if (!done) { done = true; clearTimeout(timer); clearTimeout(silence); finish(last) } }
+      const timer = setTimeout(() => { manual = true; try { r.stop() } catch { end() } }, 30000)
       r.onresult = (e: any) => {
         last = Array.from(e.results).map((x: any) => x[0].transcript).join(' ')
         setSaid(last)
+        clearTimeout(silence)
+        silence = setTimeout(() => { manual = true; try { r.stop() } catch { end() } }, 2200)
       }
-      r.onerror = () => end()
-      r.onend = () => end()
-      stopListening.current = () => { try { r.stop() } catch { end() } }
-      try { r.start() } catch { end() }
+      r.onerror = (e: any) => {
+        const code = e?.error as string
+        if (code === 'no-speech' || code === 'aborted') return
+        setRecError(code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'The browser blocked the microphone. Click the lock icon in the address bar, allow the microphone, and try again.'
+          : code === 'audio-capture' ? 'No microphone was found.'
+          : code === 'network' ? 'Voice recognition needs internet. Check your connection.'
+          : `Voice recognition error: ${code}`)
+        manual = true
+        end()
+      }
+      stopListening.current = () => { manual = true; try { r.stop() } catch { end() } }
+      r.onend = () => {
+        if (done) return
+        if (!manual && !last && Date.now() - t0 < 25000) {
+          setTimeout(() => { try { r.start() } catch { end() } }, 150)
+        } else end()
+      }
+      setRecError('')
+      setTimeout(() => { try { r.start() } catch { end() } }, 350)
     })
   }
 
@@ -186,7 +210,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       }
       tries++
       setPhase('retry')
-      setMsg(text.trim() ? 'Almost! Here is the correction — the missed words are in red.' : "I didn't hear you. Here is your line:")
+      setMsg(text.trim() ? 'Almost! Here is the correction — the missed words are in red.' : (recErrRef.current || "I didn't hear you. Here is your line:"))
       await playLine(l, id)
       await new Promise((r) => setTimeout(r, 400))
       if (tries >= 3) setMsg('Take your time — say it again, or skip this one.')
@@ -279,6 +303,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
               {phase === 'listening' && (SR ? (
                 <>
                   <p className="heard">{said || 'Listening…'}</p>
+                  {recError && <p className="alert">{recError}</p>}
                   <div className="row wrap">
                     <button className="btn btn-primary" onClick={() => stopListening.current?.()}>✔ I'm done</button>
                     <button className="btn btn-ghost" onClick={() => setPeek((p) => !p)}>👀 {peek ? 'Hide' : 'Peek'}</button>
