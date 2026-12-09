@@ -20,20 +20,32 @@ export function Ranking({ characters, refreshKey }: { characters: Character[]; r
     <section className="screen">
       <h2 className="title">Leaderboard 🏆</h2>
       {error && <p className="alert">{error}</p>}
-      {rows && rows.length === 0 && <p className="muted center">Nobody has scored yet. Be the first!</p>}
-      <div className="card">
+      {rows && rows.length === 0 && <p className="muted center">No cast yet. Add the actors in Admin → Cast.</p>}
+      <p className="muted center tiny">Like the Olympics: the total is the sum of every game. 🎯 Quiz · 📜 Script (10 per line) · 🏃 Run best</p>
+      <div className="card rank-table">
+        <div className="rank-row rank-head">
+          <span className="rank">#</span>
+          <span style={{ width: 40 }} />
+          <div className="grow">Actor</div>
+          <span className="pts" title="Practice quiz">🎯</span>
+          <span className="pts" title="Script rehearsal: 10 per line">📜</span>
+          <span className="pts" title="Wonderland Run best score">🏃</span>
+          <b className="pts total">Total</b>
+        </div>
         {rows?.map((r) => {
           const c = characters.find((x) => x.id === r.character_id)
           return (
             <div key={r.rank} className={'rank-row' + (r.is_me ? ' me' : '')}>
               <span className="rank">{medal(Number(r.rank))}</span>
-              <Avatar c={c} size={44} />
+              <Avatar c={c} size={40} />
               <div className="grow">
                 <strong>{r.first_name}</strong>
-                <div className="tiny">{c?.name}</div>
+                <div className="tiny">{c?.name} · 🧩 {r.badges}/9</div>
               </div>
-              <span className="tiny">🧩 {r.badges}/9</span>
-              <b>{r.points} pts</b>
+              <span className="pts">{r.quiz}</span>
+              <span className="pts">{r.script}</span>
+              <span className="pts">{r.run}</span>
+              <b className="pts total">{r.total}</b>
             </div>
           )
         })}

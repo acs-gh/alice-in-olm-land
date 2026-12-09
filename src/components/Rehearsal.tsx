@@ -262,6 +262,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       if (res.score >= PASS) {
         setMsg(`Perfect, ${me.name}! 🎉`)
         setPassed((s) => new Set(s).add(l.id))
+        supabase.rpc('pass_line', { p_line: l.id }).then(() => {}, () => {})
         saveRecording(l, blob)
         await new Promise((r) => setTimeout(r, 900))
         return

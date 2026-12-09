@@ -256,3 +256,14 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opa
 
 .sung { color: #1d7a57; font-weight: 700; text-shadow: 0 0 8px rgba(232, 184, 74, .7); transition: color .15s; }
 .unsung { color: var(--muted); }
+
+.rank-head { font-size: .72rem; font-weight: 700; color: var(--muted); border-bottom: 2px solid var(--gold); }
+.pts { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.pts.total { min-width: 56px; color: var(--accent-d); }
+@media (max-width: 520px) { .rank-row .pts { min-width: 34px; font-size: .85rem; } }
+
+.rank-head .rank, .rank-head .pts { font-size: 1.1rem; }
+.rank-head .grow { font-size: .75rem; }
+.rank-table .rank-row .grow { min-width: 0; }
+.rank-table .rank-row { gap: 8px; }
+.rank-table .rank { min-width: 28px; text-align: center; }

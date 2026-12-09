@@ -1,3 +1,4 @@
+import { supabase } from '../supabase'
 import { useEffect, useRef, useState } from 'react'
 
 /* Endless runner in the spirit of the Chrome offline dino game, starring an original Alice. */
@@ -122,6 +123,7 @@ export function Run() {
       g.overAt = performance.now()
       g.quote = QUOTES[Math.floor(Math.random() * QUOTES.length)]
       if (g.score > g.best) { g.best = g.score; saveBest(g.best) }
+      if (g.score > 0) supabase.rpc('submit_run', { p_score: Math.floor(g.score) }).then(() => {}, () => {})
       beep(260, 0.35, 70, 0.07)
     }
 

@@ -21,7 +21,10 @@ export type LeaderRow = {
   rank: number
   first_name: string
   character_id: string | null
-  points: number
+  quiz: number
+  script: number
+  run: number
+  total: number
   badges: number
   is_me: boolean
 }
