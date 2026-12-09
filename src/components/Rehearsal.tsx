@@ -108,6 +108,9 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
 
   const [micState, setMicState] = useState('')
   const [diag, setDiag] = useState('')
+  const typedMode = useRef(false)
+  const [typedOn, setTypedOn] = useState(false)
+  const useTyped = (v: boolean) => { typedMode.current = v; setTypedOn(v) }
   const log = (e: string) => setDiag((d) => (d + ' ' + e).trim().slice(-160))
   const [ready, setReady] = useState(false)
   const [prog, setProg] = useState({ done: 0, total: 0 })
@@ -192,7 +195,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
           mr.stop()
         } else resolve({ text, blob })
       }
-      if (!SR) {
+      if (!SR || typedMode.current) {
         startMR()
         typedResolve.current = (t) => { typedResolve.current = null; finish(t) }
         return
@@ -229,6 +232,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
           : code === 'audio-capture' ? 'No microphone was found.'
           : code === 'network' ? 'Voice recognition needs internet. Check your connection.'
           : `Voice recognition error: ${code}`)
+        if (code === 'audio-capture' || code === 'not-allowed' || code === 'service-not-allowed') useTyped(true)
         manual = true
         end()
       }
@@ -394,7 +398,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
               <p className="turn">🎤 Your turn, {me.name}!</p>
               {msg && <p className={hits && phase === 'retry' ? 'alert' : 'muted'}>{msg}</p>}
               {phase === 'retry' && diag && <p className="tiny">debug: {diag}</p>}
-              {phase === 'listening' && (SR ? (
+              {phase === 'listening' && (SR && !typedOn ? (
                 <>
                   <p className="heard">{said || 'Listening…'}</p>
                   {recError && <p className="alert">{recError}</p>}
@@ -406,10 +410,13 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
                   </div>
                 </>
               ) : (
+                <>
+                {typedOn && <p className="tiny">Microphone unavailable, so type your line. <button type="button" className="btn btn-ghost small" onClick={() => { useTyped(false); typedResolve.current?.('') }}>Try the microphone again</button></p>}
                 <form className="row" onSubmit={(e) => { e.preventDefault(); typedResolve.current?.(typed); setTyped('') }}>
                   <input className="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type your line…" />
                   <button className="btn btn-primary small">Check</button>
                 </form>
+                </>
               ))}
               <button className="btn btn-ghost small" onClick={() => { skip.current = true; stopListening.current?.(); typedResolve.current?.('') }}>Skip this line</button>
             </>
