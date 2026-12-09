@@ -60,3 +60,17 @@ export type AdminRow = {
   created_at: string
   last_sign_in_at: string | null
 }
+
+export type AdminLine = {
+  line_id: number
+  scene: number
+  scene_title: string
+  character_id: string
+  line: string
+  has_ai: boolean
+  rec_path: string | null
+  rec_at: string | null
+  rec_email: string | null
+  rec_name: string | null
+  rec_count: number
+}

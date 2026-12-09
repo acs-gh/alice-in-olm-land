@@ -11,12 +11,14 @@ import { Ranking } from './components/Ranking'
 import { Puzzle } from './components/Puzzle'
 import { Avatar } from './components/Avatar'
 import { Admin } from './components/Admin'
+import { Run } from './components/Run'
 
-type Tab = 'quiz' | 'chars' | 'script' | 'rank' | 'badges' | 'admin'
+type Tab = 'quiz' | 'chars' | 'script' | 'run' | 'rank' | 'badges' | 'admin'
 const TABS: { id: Tab; icon: string; label: string }[] = [
   { id: 'quiz', icon: '🎯', label: 'Practice' },
   { id: 'chars', icon: '🎭', label: 'Characters' },
   { id: 'script', icon: '📜', label: 'Script' },
+  { id: 'run', icon: '🏃', label: 'Run' },
   { id: 'rank', icon: '🏆', label: 'Ranking' },
   { id: 'badges', icon: '🧩', label: 'Poster' },
 ]
@@ -130,6 +132,7 @@ export default function App() {
         {tab === 'quiz' && <Quiz data={data} me={me} onChange={reload} />}
         {tab === 'chars' && <Characters data={data} meId={me.id} />}
         {tab === 'script' && <Script data={data} meId={me.id} />}
+        {tab === 'run' && <Run />}
         {tab === 'rank' && <Ranking characters={data.characters} refreshKey={rk} />}
         {tab === 'admin' && isAdmin && <Admin characters={data.characters} />}
         {tab === 'badges' && <Puzzle badges={data.badges} earned={data.myBadgeIds} name={me.name} />}

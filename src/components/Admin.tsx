@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase'
 import type { AdminRow, Character } from '../types'
 import { Avatar } from './Avatar'
+import { AdminLines } from './AdminLines'
 
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'
@@ -10,6 +11,7 @@ export function Admin({ characters }: { characters: Character[] }) {
   const [rows, setRows] = useState<AdminRow[] | null>(null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
+  const [view, setView] = useState<'users' | 'lines'>('users')
 
   const load = () => {
     setError('')
@@ -38,6 +40,12 @@ export function Admin({ characters }: { characters: Character[] }) {
   return (
     <section className="screen">
       <h2 className="title">Admin 🛠️</h2>
+      <div className="chips">
+        <button className={'chip-btn' + (view === 'users' ? ' on' : '')} onClick={() => setView('users')}>👥 Users</button>
+        <button className={'chip-btn' + (view === 'lines' ? ' on' : '')} onClick={() => setView('lines')}>🎧 Lines audio</button>
+      </div>
+      {view === 'lines' && <AdminLines characters={characters} />}
+      {view === 'users' && <>
       {error && <p className="alert">{error}</p>}
       <div className="stats">
         <div className="stat"><b>{stats.total}</b><span>users</span></div>
@@ -72,6 +80,7 @@ export function Admin({ characters }: { characters: Character[] }) {
         })}
         {rows && shown.length === 0 && <p className="muted center">No users found.</p>}
       </div>
+      </>}
     </section>
   )
 }

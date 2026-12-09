@@ -160,3 +160,16 @@ blockquote.mine { margin: 6px 0 12px; padding: 14px; background: var(--lav-l); b
 .turn { font-size: 1.2rem; font-weight: 700; color: var(--pink-d); margin: 0; }
 .heard { min-height: 1.6em; font-style: italic; color: var(--ink); }
 .row.wrap { flex-wrap: wrap; justify-content: center; }
+
+/* admin lines */
+.line-row { align-items: flex-start; }
+.line-actions { display: flex; flex-direction: column; gap: 6px; }
+.src { font-weight: 700; }
+.src-actor { color: #1f8a4c; }
+.src-ai { color: #5b3fd0; }
+.src-browser { color: #a06a00; }
+
+/* wonderland run */
+.run-canvas { display: block; width: 100%; max-width: 760px; aspect-ratio: 10 / 3; margin: 12px auto; border-radius: 14px; border: 2px solid rgba(0,0,0,.12); touch-action: none; user-select: none; -webkit-user-select: none; background: #bfe8ff; }
+.run-controls { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 8px; }
+.run-btn { min-width: 120px; touch-action: none; user-select: none; -webkit-user-select: none; }
