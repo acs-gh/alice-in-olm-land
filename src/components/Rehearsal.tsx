@@ -27,6 +27,9 @@ function browserSpeak(text: string, charId: string): Promise<void> {
   })
 }
 
+// Recording the actor's voice at the same time as speech recognition can leave recognition deaf in some browsers.
+const NO_RECORDING = true
+
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
 
 // one Audio element for the whole rehearsal: it is unlocked inside the click, so later plays are never blocked
@@ -104,6 +107,8 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
   }, [])
 
   const [micState, setMicState] = useState('')
+  const [diag, setDiag] = useState('')
+  const log = (e: string) => setDiag((d) => (d + ' ' + e).trim().slice(-160))
   const [ready, setReady] = useState(false)
   const [prog, setProg] = useState({ done: 0, total: 0 })
 
@@ -204,7 +209,10 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       let silence: ReturnType<typeof setTimeout> | undefined
       const end = () => { if (!done) { done = true; clearTimeout(timer); clearTimeout(silence); finish(last) } }
       const timer = setTimeout(() => { manual = true; try { r.stop() } catch { end() } }, 30000)
-      r.onaudiostart = () => { setMicState('mic on'); setTimeout(startMR, 400) }
+      r.onstart = () => log('start')
+      r.onsoundstart = () => log('sound')
+      r.onnomatch = () => log('nomatch')
+      r.onaudiostart = () => { log('audio'); setMicState('mic on'); setTimeout(startMR, 400) }
       r.onspeechstart = () => setMicState('hearing you…')
       r.onresult = (e: any) => {
         last = Array.from(e.results).map((x: any) => x[0].transcript).join(' ')
@@ -214,6 +222,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       }
       r.onerror = (e: any) => {
         const code = e?.error as string
+        log('err:' + code)
         if (code === 'no-speech' || code === 'aborted') return
         setRecError(code === 'not-allowed' || code === 'service-not-allowed'
           ? 'The browser blocked the microphone. Click the lock icon in the address bar, allow the microphone, and try again.'
@@ -225,12 +234,14 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       }
       stopListening.current = () => { manual = true; try { r.stop() } catch { end() } }
       r.onend = () => {
+        log('end')
         if (done) return
         if (!manual && !last && Date.now() - t0 < 25000) {
           setTimeout(() => { try { r.start() } catch { end() } }, 150)
         } else end()
       }
       setRecError('')
+      setDiag('')
       setMicState('starting mic…')
       setTimeout(() => { try { r.start() } catch { end() } }, 350)
     })
@@ -283,7 +294,7 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
     if (!audioRef.current) audioRef.current = new Audio()
     audioRef.current.src = SILENCE
     audioRef.current.play().catch(() => { /* ignore */ })
-    if (!stream.current && navigator.mediaDevices?.getUserMedia) {
+    if (!NO_RECORDING && !stream.current && navigator.mediaDevices?.getUserMedia) {
       micReady.current = navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => { stream.current = st }).catch(() => { /* recognition may still work */ })
     }
     setPassed(new Set())
@@ -382,11 +393,13 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
             <>
               <p className="turn">🎤 Your turn, {me.name}!</p>
               {msg && <p className={hits && phase === 'retry' ? 'alert' : 'muted'}>{msg}</p>}
+              {phase === 'retry' && diag && <p className="tiny">debug: {diag}</p>}
               {phase === 'listening' && (SR ? (
                 <>
                   <p className="heard">{said || 'Listening…'}</p>
                   {recError && <p className="alert">{recError}</p>}
                   {!recError && !said && micState && <p className="tiny">🎙️ {micState}</p>}
+                  {diag && <p className="tiny">debug: {diag}</p>}
                   <div className="row wrap">
                     <button className="btn btn-primary" onClick={() => stopListening.current?.()}>✔ I'm done</button>
                     <button className="btn btn-ghost" onClick={() => setPeek((p) => !p)}>👀 {peek ? 'Hide' : 'Peek'}</button>
