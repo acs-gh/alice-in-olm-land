@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { GameData } from '../types'
 import { Avatar } from './Avatar'
+import { Rehearsal } from './Rehearsal'
 
 export function Script({ data, meId }: { data: GameData; meId: string }) {
+  const [mode, setMode] = useState<'rehearse' | 'read'>('rehearse')
   const [hide, setHide] = useState(false)
   const [shown, setShown] = useState<Set<number>>(new Set())
   const scenes = Array.from(new Set(data.lines.map((l) => l.scene)))
@@ -17,6 +19,12 @@ export function Script({ data, meId }: { data: GameData; meId: string }) {
   return (
     <section className="screen">
       <h2 className="title">Script 📜</h2>
+      <div className="chips">
+        <button className={'chip-btn' + (mode === 'rehearse' ? ' active' : '')} onClick={() => setMode('rehearse')}>🎤 Rehearse</button>
+        <button className={'chip-btn' + (mode === 'read' ? ' active' : '')} onClick={() => setMode('read')}>📖 Read</button>
+      </div>
+      {mode === 'rehearse' && <Rehearsal data={data} me={data.characters.find((c) => c.id === meId)!} />}
+      {mode === 'read' && <>
       <label className="switch">
         <input type="checkbox" checked={hide} onChange={(e) => { setHide(e.target.checked); setShown(new Set()) }} />
         <span>Rehearsal mode: hide my lines (tap to peek)</span>
@@ -47,6 +55,7 @@ export function Script({ data, meId }: { data: GameData; meId: string }) {
           </div>
         )
       })}
+      </>}
     </section>
   )
 }
