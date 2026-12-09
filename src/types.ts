@@ -1,0 +1,47 @@
+export type Character = { id: string; name: string; emoji: string; description: string; sort: number }
+export type Line = { id: number; scene: number; scene_title: string; character_id: string; line: string }
+export type Badge = { id: string; piece: number; name: string; description: string }
+export type Profile = {
+  id: string
+  email: string
+  full_name: string | null
+  character_id: string | null
+  points: number
+  correct_count: number
+  answered_count: number
+  correct_before: number
+  correct_after: number
+  streak: number
+  best_streak: number
+  days_played: number
+}
+export type LeaderRow = {
+  rank: number
+  first_name: string
+  character_id: string | null
+  points: number
+  badges: number
+  is_me: boolean
+}
+export type Question = {
+  question_id: string
+  q_type: 'before' | 'after'
+  scene_title: string
+  my_line: string
+  options: { id: number; text: string }[]
+}
+export type AnswerResult = {
+  correct: boolean
+  points_gained: number
+  streak: number
+  points: number
+  correct_line: { id: number; text: string; character_id: string }
+  new_badges: Badge[]
+}
+export type GameData = {
+  characters: Character[]
+  lines: Line[]
+  badges: Badge[]
+  profile: Profile
+  myBadgeIds: string[]
+}
