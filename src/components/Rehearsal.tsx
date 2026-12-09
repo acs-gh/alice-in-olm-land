@@ -98,12 +98,27 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const [ready, setReady] = useState(false)
+  const [prog, setProg] = useState({ done: 0, total: 0 })
+
   useEffect(() => {
-    // warm up every line of the scene that is not mine
+    // download every line of the scene that is not mine before the game unlocks
+    let cancelled = false
     const todo = lines.filter((l) => l.character_id !== me.id)
     let i = 0
-    const worker = async () => { while (i < todo.length) { const l = todo[i++]; await prepare(l) } }
-    worker(); worker(); worker()
+    let done = 0
+    setReady(false)
+    setProg({ done: 0, total: todo.length })
+    const worker = async () => {
+      while (i < todo.length && !cancelled) {
+        const l = todo[i++]
+        await prepare(l)
+        done++
+        if (!cancelled) setProg({ done, total: todo.length })
+      }
+    }
+    Promise.all([worker(), worker(), worker()]).then(() => { if (!cancelled) setReady(true) })
+    return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, me.id])
 
@@ -287,7 +302,17 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
             If you miss something I'll show you the correction and you try again.
           </p>
           {!SR && <p className="tiny">Voice recognition isn't supported in this browser (try Chrome or Safari) — you can type your lines instead.</p>}
-          <button className="btn btn-primary btn-big" onClick={() => start(0)}>▶ Start rehearsal</button>
+          {ready ? (
+            <button className="btn btn-primary btn-big" onClick={() => start(0)}>▶ Start rehearsal</button>
+          ) : (
+            <div className="wl" role="status">
+              <div className="wl-watch">🕰️</div>
+              <div className="wl-title">Tumbling down the rabbit hole…</div>
+              <div className="wl-bottle">🧪</div>
+              <div className="wl-bar"><i style={{ width: `${prog.total ? (prog.done / prog.total) * 100 : 8}%` }} /></div>
+              <div className="tiny">Gathering the voices of Wonderland… {prog.done}/{prog.total}</div>
+            </div>
+          )}
         </div>
       )}
 

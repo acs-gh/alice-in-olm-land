@@ -244,3 +244,12 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opa
   background: rgba(4, 8, 36, .93); }
 .intro-box { width: min(100%, 920px); text-align: center; display: flex; flex-direction: column; gap: 12px; }
 .intro-box video { width: 100%; border-radius: 18px; border: 4px solid var(--gold); background: #000; box-shadow: 0 0 0 4px rgba(232, 184, 74, .25), 0 18px 50px rgba(0, 0, 0, .6); }
+
+.wl { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; }
+.wl-watch { font-size: 3rem; animation: wl-fall 1.6s ease-in-out infinite; }
+.wl-bottle { font-size: 1.6rem; animation: wl-bob 1.2s ease-in-out infinite; }
+.wl-title { font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif; font-weight: 700; color: var(--accent-d); }
+.wl-bar { width: min(280px, 80%); height: 14px; border-radius: 999px; border: 2px solid var(--gold); background: #fff; overflow: hidden; }
+.wl-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width .25s; }
+@keyframes wl-fall { 0%, 100% { transform: translateY(-6px) rotate(-12deg); } 50% { transform: translateY(8px) rotate(12deg); } }
+@keyframes wl-bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.12); } }
