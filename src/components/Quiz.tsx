@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../supabase'
 import type { AnswerResult, Badge, Character, GameData, Question } from '../types'
 import { Avatar } from './Avatar'
+import { aka } from '../lib/names'
 
 type Mode = 'before' | 'after' | 'mix'
 
@@ -58,7 +59,7 @@ export function Quiz({ data, me, onChange }: { data: GameData; me: Character; on
       <div className="hello">
         <Avatar c={me} size={64} />
         <div>
-          <h2 className="title left">Let's rehearse, {me.name}! ✨</h2>
+          <h2 className="title left">Let's rehearse, {me.name}{aka(data.profile)}! ✨</h2>
           <p className="muted">
             Streak: <b>{data.profile.streak}</b> 🔥 · Best: <b>{data.profile.best_streak}</b>
           </p>

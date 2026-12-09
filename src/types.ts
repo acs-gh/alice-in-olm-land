@@ -14,6 +14,8 @@ export type Profile = {
   streak: number
   best_streak: number
   days_played: number
+  seen_intro: boolean
+  actor_name: string | null
 }
 export type LeaderRow = {
   rank: number
@@ -74,3 +76,5 @@ export type AdminLine = {
   rec_name: string | null
   rec_count: number
 }
+
+export type CastRow = { email: string; character_id: string; actor_name: string; joined: boolean }

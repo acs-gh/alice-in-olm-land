@@ -99,14 +99,14 @@ export function AdminLines({ characters }: { characters: Character[] }) {
         <div className="stat"><b>{counts.none}</b><span>no audio</span></div>
       </div>
       <div className="chips">
-        <button className={'chip-btn' + (scene === 'all' ? ' on' : '')} onClick={() => setScene('all')}>All scenes</button>
+        <button className={'chip-btn' + (scene === 'all' ? ' active' : '')} onClick={() => setScene('all')}>All scenes</button>
         {scenes.map((s) => (
-          <button key={s} className={'chip-btn' + (scene === s ? ' on' : '')} onClick={() => setScene(s)}>Scene {s}</button>
+          <button key={s} className={'chip-btn' + (scene === s ? ' active' : '')} onClick={() => setScene(s)}>Scene {s}</button>
         ))}
       </div>
       <div className="chips">
         {([['all', 'Everything'], ['actor', 'Actor'], ['ai', 'ElevenLabs'], ['none', 'No audio']] as const).map(([k, t]) => (
-          <button key={k} className={'chip-btn' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>{t}</button>
+          <button key={k} className={'chip-btn' + (filter === k ? ' active' : '')} onClick={() => setFilter(k)}>{t}</button>
         ))}
         <button className="btn btn-ghost small" onClick={load}>Refresh</button>
       </div>

@@ -12,6 +12,8 @@ import { Puzzle } from './components/Puzzle'
 import { Avatar } from './components/Avatar'
 import { Admin } from './components/Admin'
 import { Run } from './components/Run'
+import { Intro } from './components/Intro'
+import { aka } from './lib/names'
 
 type Tab = 'quiz' | 'chars' | 'script' | 'run' | 'rank' | 'badges' | 'admin'
 const TABS: { id: Tab; icon: string; label: string }[] = [
@@ -24,6 +26,7 @@ const TABS: { id: Tab; icon: string; label: string }[] = [
 ]
 
 async function loadGame(userId: string): Promise<GameData | null> {
+  await supabase.rpc('apply_cast') // links the character and actor name chosen by the admin
   const [c, l, b, p, ub] = await Promise.all([
     supabase.from('characters').select('*').order('sort'),
     supabase.from('script_lines').select('*').order('id'),
@@ -56,6 +59,8 @@ export default function App() {
   const [changing, setChanging] = useState(false)
   const [rk, setRk] = useState(0)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [intro, setIntro] = useState(false)
+  const [introChecked, setIntroChecked] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -81,6 +86,20 @@ export default function App() {
     if (session) reload()
     else setData(null)
   }, [session, reload])
+
+  const meId = data?.profile.character_id ?? ''
+  useEffect(() => {
+    document.documentElement.dataset.char = meId
+    return () => { delete document.documentElement.dataset.char }
+  }, [meId])
+
+  // first login: show the welcome video once the character is known
+  useEffect(() => {
+    if (data && meId && !introChecked) {
+      setIntroChecked(true)
+      if (!data.profile.seen_intro) setIntro(true)
+    }
+  }, [data, meId, introChecked])
 
   if (session === undefined) return <p className="loading">Loading… 🎩</p>
   if (!session) return <Login notice={notice} />
@@ -108,11 +127,21 @@ export default function App() {
 
   return (
     <div className="app">
+      {intro && <Intro title={`Welcome, ${me.name}${aka(data.profile)}!`} onClose={() => { setIntro(false); reload() }} />}
       <header className="topbar">
         <h1 className="logo small">Alice in <span>OLM</span> Land</h1>
         <div className="top-right">
           <span className="chip">⭐ {data.profile.points}</span>
-          <button className="me-btn" onClick={() => setChanging(true)} title="Change character">
+          <button className="btn btn-ghost small" onClick={() => setIntro(true)} title="Watch the welcome video">🎬</button>
+          <div className="who">
+            <b>{me.name}</b>
+            {data.profile.actor_name && <small>{aka(data.profile).trim()}</small>}
+          </div>
+          <button
+            className="me-btn"
+            onClick={() => !data.profile.actor_name && setChanging(true)}
+            title={data.profile.actor_name ? me.name : 'Change character'}
+          >
             <Avatar c={me} size={36} />
           </button>
           <button className="btn btn-ghost small" onClick={() => supabase.auth.signOut()}>Sign out</button>
