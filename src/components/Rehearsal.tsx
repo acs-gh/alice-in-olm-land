@@ -27,9 +27,6 @@ function browserSpeak(text: string, charId: string): Promise<void> {
   })
 }
 
-// Recording the actor's voice at the same time as speech recognition can leave recognition deaf in some browsers.
-const NO_RECORDING = true
-
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
 
 // one Audio element for the whole rehearsal: it is unlocked inside the click, so later plays are never blocked
@@ -177,18 +174,23 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
       let mr: MediaRecorder | null = null
       const chunks: BlobPart[] = []
       let mrStarted = false
-      const startMR = () => {
+      let finished = false
+      const startMR = async () => {
         if (mrStarted) return
         mrStarted = true
-        if (stream.current && 'MediaRecorder' in window) {
-          try {
+        try {
+          if (!stream.current && navigator.mediaDevices?.getUserMedia) {
+            stream.current = await navigator.mediaDevices.getUserMedia({ audio: true })
+          }
+          if (stream.current && 'MediaRecorder' in window && !finished) {
             mr = new MediaRecorder(stream.current)
             mr.ondataavailable = (e) => e.data.size && chunks.push(e.data)
             mr.start()
-          } catch { mr = null }
-        }
+          }
+        } catch { mr = null }
       }
       const finish = (text: string) => {
+        finished = true
         stopListening.current = null
         if (mr && mr.state !== 'inactive') {
           mr.onstop = () => { blob = new Blob(chunks, { type: mr!.mimeType || 'audio/webm' }); resolve({ text, blob }) }
@@ -268,7 +270,6 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
     while (run.current === id) {
       setSaid('')
       setPhase('listening')
-      await micReady.current
       const { text, blob } = await listenOnce()
       if (run.current !== id) return
       if (skip.current) return
@@ -298,9 +299,6 @@ export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
     if (!audioRef.current) audioRef.current = new Audio()
     audioRef.current.src = SILENCE
     audioRef.current.play().catch(() => { /* ignore */ })
-    if (!NO_RECORDING && !stream.current && navigator.mediaDevices?.getUserMedia) {
-      micReady.current = navigator.mediaDevices.getUserMedia({ audio: true }).then((st) => { stream.current = st }).catch(() => { /* recognition may still work */ })
-    }
     setPassed(new Set())
     for (let i = from; i < lines.length; i++) {
       if (run.current !== id) return
