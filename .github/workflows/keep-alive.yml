@@ -14,8 +14,8 @@ jobs:
       - name: Query the database
         run: |
           set -e
-          code=$(curl -s -o /tmp/out.json -w '%{http_code}' --retry 5 --retry-delay 20 --retry-all-errors \
-            "https://beddlqhgvqcsumfjcadk.supabase.co/rest/v1/characters?select=id&limit=1" \
+          code=$(curl -s -X POST -o /tmp/out.json -w '%{http_code}' --retry 5 --retry-delay 20 --retry-all-errors \
+            "https://beddlqhgvqcsumfjcadk.supabase.co/rest/v1/rpc/ping" \
             -H "apikey: sb_publishable_npgy-a5iu_yAClHuD5z-tA_heniV0AE")
           echo "HTTP $code"
           cat /tmp/out.json
