@@ -41,9 +41,9 @@ function playUrl(url: string, audioRef: React.MutableRefObject<HTMLAudioElement 
   })
 }
 
-export function Rehearsal({ data, me }: { data: GameData; me: Character }) {
+export function Rehearsal({ data, me, startScene }: { data: GameData; me: Character; startScene?: number }) {
   const scenes = useMemo(() => Array.from(new Set(data.lines.map((l) => l.scene))), [data.lines])
-  const [scene, setScene] = useState(scenes[0] ?? 1)
+  const [scene, setScene] = useState(startScene && scenes.includes(startScene) ? startScene : (scenes[0] ?? 1))
   const lines = useMemo(() => data.lines.filter((l) => l.scene === scene), [data.lines, scene])
   const [phase, setPhase] = useState<Phase>('idle')
   const [idx, setIdx] = useState(0)

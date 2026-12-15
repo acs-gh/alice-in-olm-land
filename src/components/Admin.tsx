@@ -4,6 +4,7 @@ import type { AdminRow, Character } from '../types'
 import { Avatar } from './Avatar'
 import { AdminLines } from './AdminLines'
 import { AdminCast } from './AdminCast'
+import { AdminSettings } from './AdminSettings'
 
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'
@@ -12,7 +13,7 @@ export function Admin({ characters }: { characters: Character[] }) {
   const [rows, setRows] = useState<AdminRow[] | null>(null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
-  const [view, setView] = useState<'users' | 'cast' | 'lines'>('users')
+  const [view, setView] = useState<'users' | 'cast' | 'lines' | 'settings'>('users')
 
   const load = () => {
     setError('')
@@ -45,9 +46,11 @@ export function Admin({ characters }: { characters: Character[] }) {
         <button className={'chip-btn' + (view === 'users' ? ' active' : '')} onClick={() => setView('users')}>👥 Users</button>
         <button className={'chip-btn' + (view === 'cast' ? ' active' : '')} onClick={() => setView('cast')}>🎭 Cast</button>
         <button className={'chip-btn' + (view === 'lines' ? ' active' : '')} onClick={() => setView('lines')}>🎧 Lines audio</button>
+        <button className={'chip-btn' + (view === 'settings' ? ' active' : '')} onClick={() => setView('settings')}>⚙️ Settings</button>
       </div>
       {view === 'cast' && <AdminCast characters={characters} />}
       {view === 'lines' && <AdminLines characters={characters} />}
+      {view === 'settings' && <AdminSettings />}
       {view === 'users' && <>
       {error && <p className="alert">{error}</p>}
       <div className="stats">

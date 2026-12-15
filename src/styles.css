@@ -267,3 +267,32 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opa
 .rank-table .rank-row .grow { min-width: 0; }
 .rank-table .rank-row { gap: 8px; }
 .rank-table .rank { min-width: 28px; text-align: center; }
+
+/* Home screen */
+.home-hero { display: flex; align-items: center; gap: 16px; }
+.home-hi { margin: 0; font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif; color: var(--accent-d); font-size: 1.5rem; }
+.home-hero .muted, .go-card .muted, .daily .tiny, .poster-card .tiny { color: var(--muted); }
+.cat { display: flex; gap: 12px; align-items: center; background: linear-gradient(135deg, #fff7e3, var(--lav-l)); }
+.cat p { margin: 0; }
+.cat-face { font-size: 2.2rem; }
+.countdown { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.countdown .big { font-family: 'Cinzel Decorative', serif; font-size: 3rem; line-height: 1; color: var(--accent-d); }
+.go-card { text-align: center; }
+.go-card h3 { margin: .2em 0; font-family: 'Cinzel', Georgia, serif; color: var(--accent-d); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.row-between h4 { margin: 0; }
+.bar { display: block; flex: 1; min-width: 60px; height: 10px; border-radius: 99px; background: #eadfc0; overflow: hidden; margin: 8px 0; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--mint), var(--gold)); border-radius: 99px; }
+.daily.done { opacity: .85; }
+.scene-row { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 10px; align-items: center; width: 100%; border: 0; background: transparent; padding: 8px 0; text-align: left; font: inherit; color: var(--ink); border-top: 1px solid #eadfc0; }
+.scene-row .bar { margin: 0; }
+.mini-rank { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; }
+.mini-rank.me { background: var(--accent-l); font-weight: 700; }
+.mini-rank .grow { flex: 1; }
+.dots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; margin: 10px 0 6px; }
+.dots i { height: 14px; border-radius: 5px; background: #eadfc0; }
+.dots i.on { background: var(--gold); box-shadow: 0 0 6px var(--glow); }
+.games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.game { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 6px; cursor: pointer; font: inherit; }
+.game span { font-size: 1.8rem; }
+.game small { color: var(--muted); }

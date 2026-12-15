@@ -13,10 +13,12 @@ import { Avatar } from './components/Avatar'
 import { Admin } from './components/Admin'
 import { Run } from './components/Run'
 import { Intro } from './components/Intro'
+import { Home } from './components/Home'
 import { aka } from './lib/names'
 
-type Tab = 'quiz' | 'chars' | 'script' | 'run' | 'rank' | 'badges' | 'admin'
+type Tab = 'home' | 'quiz' | 'chars' | 'script' | 'run' | 'rank' | 'badges' | 'admin'
 const TABS: { id: Tab; icon: string; label: string }[] = [
+  { id: 'home', icon: '🏠', label: 'Home' },
   { id: 'quiz', icon: '🎯', label: 'Practice' },
   { id: 'chars', icon: '🎭', label: 'Characters' },
   { id: 'script', icon: '📜', label: 'Script' },
@@ -55,7 +57,8 @@ export default function App() {
   const [notice, setNotice] = useState(urlError)
   const [data, setData] = useState<GameData | null>(null)
   const [failed, setFailed] = useState(false)
-  const [tab, setTab] = useState<Tab>('quiz')
+  const [tab, setTab] = useState<Tab>('home')
+  const [goScene, setGoScene] = useState<number | undefined>()
   const [changing, setChanging] = useState(false)
   const [rk, setRk] = useState(0)
   const [isAdmin, setIsAdmin] = useState(false)
@@ -150,7 +153,7 @@ export default function App() {
 
       <nav className="tabbar">
         {(isAdmin ? [...TABS, { id: 'admin' as Tab, icon: '🛠️', label: 'Admin' }] : TABS).map((t) => (
-          <button key={t.id} className={'tab' + (tab === t.id ? ' active' : '')} onClick={() => setTab(t.id)}>
+          <button key={t.id} className={'tab' + (tab === t.id ? ' active' : '')} onClick={() => { setGoScene(undefined); setTab(t.id) }}>
             <span className="tab-icon">{t.icon}</span>
             <span>{t.label}</span>
           </button>
@@ -158,9 +161,18 @@ export default function App() {
       </nav>
 
       <div className="content">
+        {tab === 'home' && (
+          <Home
+            data={data}
+            me={me}
+            refreshKey={rk}
+            onChange={reload}
+            onGo={(t, scene) => { setGoScene(scene); setTab(t) }}
+          />
+        )}
         {tab === 'quiz' && <Quiz data={data} me={me} onChange={reload} />}
         {tab === 'chars' && <Characters data={data} meId={me.id} />}
-        {tab === 'script' && <Script data={data} meId={me.id} />}
+        {tab === 'script' && <Script data={data} meId={me.id} startScene={goScene} />}
         {tab === 'run' && <Run />}
         {tab === 'rank' && <Ranking characters={data.characters} refreshKey={rk} />}
         {tab === 'admin' && isAdmin && <Admin characters={data.characters} />}
